@@ -50,7 +50,7 @@ namespace Algorithms.NE
                 {
                     var layer = _esNetworkLayers[i];
                     layer.SetBestIndex(bestIndex);
-                    layer.Backward(yTarget, _currentLearningRate);
+                    layer.Backward(yTarget, _currentLearningRate, 1, 1);
                 }
             }
         }
@@ -65,7 +65,7 @@ namespace Algorithms.NE
             ++_iteration;
             _bata1Corrected *= _beta1;
             _bata2Corrected *= _beta2;
-            _currentLearningRate = _currentLearningRate * Mathf.Sqrt(1 - _bata2Corrected) / (1 - _bata1Corrected);
+            // _currentLearningRate = _currentLearningRate * Mathf.Sqrt(1 - _bata2Corrected) / (1 - _bata1Corrected);
 
             _rewardMean = NnMath.MatrixMean(yTarget);
             float rewardStd = NnMath.StandardDivination(yTarget, _rewardMean);
@@ -75,7 +75,7 @@ namespace Algorithms.NE
             {
                 var layer = _esNetworkLayers[i];
                 layer.SetNeParameters(_rewardMean, rewardStd);
-                layer.Backward(yTarget, _currentLearningRate);
+                layer.Backward(yTarget, _currentLearningRate, _bata1Corrected, _bata2Corrected);
                 //_layers[i].Backward(yTarget, _currentLearningRate, _bata1Corrected, _bata2Corrected);
             }
 

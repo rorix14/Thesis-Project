@@ -87,9 +87,9 @@ namespace Algorithms.NE
             _shader.SetFloat(_rewardStdID, rewardStd);
         }
 
-        public override void Backward(Array dValue, float currentLearningRate)
+        public override void Backward(Array dValue, float currentLearningRate, float beta1, float beta2)
         {
-            base.Backward(dValue, currentLearningRate);
+            base.Backward(dValue, currentLearningRate, beta1, beta2);
 
             SetNoise();
         }

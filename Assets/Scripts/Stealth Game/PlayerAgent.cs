@@ -146,8 +146,8 @@ namespace Stealth_Game
             _moveDirection = Vector3.zero;
 
             var transformRef = transform;
-            var index = Random.Range(0, startingPositions.Length);
-            transformRef.position = startingPositions[index];
+            // var index = Random.Range(0, startingPositions.Length);
+            transformRef.position = startingPositions[0];
             transformRef.rotation = _initRotation;
             //Physics.SyncTransforms();
 

@@ -77,7 +77,7 @@ namespace TestGround
             };
             var advantageTargetModel = new NetworkModel(advantageTargetLayers, new NoLoss(Instantiate(shader)));
 
-            DuellingNetwork targetModel = new DuellingNetwork(inputTargetModel, valueTargetModel, advantageTargetModel);
+            var targetModel = new DuellingNetwork(inputTargetModel, valueTargetModel, advantageTargetModel);
 
             // Init rainbow model here
             _DQN = new RainbowDQN(updateModel, targetModel, _env.GetNumberOfActions, _env.GetObservationSize,

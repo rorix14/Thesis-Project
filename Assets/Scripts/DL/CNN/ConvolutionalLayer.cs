@@ -125,7 +125,7 @@ namespace DL.CNN
             _outputBuffer.GetData(Output);
         }
 
-        public override void Backward(Array dValue, float currentLearningRate)
+        public override void Backward(Array dValue, float currentLearningRate, float beta1, float beta2)
         {
             if (!_backwardInitialized)
             {

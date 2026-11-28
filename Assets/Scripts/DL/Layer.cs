@@ -60,7 +60,7 @@ namespace DL
     
         public abstract void Forward(Array input);
 
-        public abstract void Backward(Array dValue, float currentLearningRate);
+        public abstract void Backward(Array dValue, float currentLearningRate, float beta1, float beta2);
 
         protected abstract void InitializeForwardBuffers(Array inputs);
 

@@ -102,6 +102,36 @@ namespace Gym
             ObservationLenght += _enemies.Count * 2;
             ObservationLenght += _enemies[0].ViewPoints.Length * 2 * _enemies.Count;
         }
+        
+        private System.IO.StreamWriter _stateLog;
+        private void OnDestroy() { _stateLog?.Dispose(); }
+        private void LogState(string tag, int step, int episode)
+        {
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            if (_stateLog == null)
+                _stateLog = new System.IO.StreamWriter(
+                    System.IO.Path.Combine(Application.persistentDataPath, "env_new.txt"));
+
+            var p = _player.transform.position;
+            var first = _player.IterableObjects.Count > 0 ? _player.IterableObjects[0].name : "-";
+            var line = string.Format(ci, "{0} {1} ep{2} p({3:G9},{4:G9}) iter{5}:{6} goal{7}",
+                tag, step, episode, p.x, p.z, _player.IterableObjects.Count, first, _player.GoalReached);
+
+            foreach (var e in _enemies)
+            {
+                var ep = e.transform.position;
+                line += string.Format(ci, " e[{0} {1:G9},{2:G9}]", e.gameObject.activeSelf ? 1 : 0, ep.x, ep.z);
+            }
+
+            _stateLog.WriteLine(line);
+            _stateLog.Flush();
+        }
+
+        public StepInfo StepFake(int action, int step, int episode)
+        {
+            LogState("S", step, episode);
+            return Step(action);
+        }
 
         public override StepInfo Step(int actionIndex, bool skippFrame = false)
         {
@@ -179,6 +209,15 @@ namespace Gym
             EpisodeLengthIndex++;
             return stepInfo;
         }
+
+        public float[] ResetEnvFake(int step, int episode)
+        {
+            LogState("P", step, episode);
+            var observation = ResetEnv();
+            LogState("R", step, episode);
+            return observation;
+        }
+
 
         public override float[] ResetEnv()
         {

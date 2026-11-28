@@ -132,7 +132,7 @@ namespace NN.CPU_Single
 
         public static float StandardDivination(float[,] values, float valuesMean = float.MinValue)
         {
-            if (valuesMean == float.MinValue)
+            if (Mathf.Approximately(valuesMean, float.MinValue))
             {
                 valuesMean = MatrixMean(values);
             }

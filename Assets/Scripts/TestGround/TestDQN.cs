@@ -57,6 +57,8 @@ namespace TestGround
         // public int[] episodesLength;
         // public List<int> actionsPrev;
         // public int[] episodesLengthPrev;
+        
+        public List<int> Actions;
 
         public override string GetDescription()
         {
@@ -68,6 +70,7 @@ namespace TestGround
 
         private void Awake()
         {
+            Actions = new List<int>();
             // foreach (var env in FindObjectsOfType<StealthGameEnv>())
             // {
             //     if (env.GetType() != typeof(StealthGameEnv)) continue;
@@ -76,9 +79,11 @@ namespace TestGround
             //     break;
             // }
 
-            _env = FindObjectOfType<ImageStealthGameEnv>();
+            _env = FindObjectOfType<StealthGameEnv>();
+            // _env = FindObjectOfType<ImageStealthGameEnv>();
             Rewards = new List<float>(numberOfEpisodes);
             Loss = new List<float>(numberOfEpisodes);
+            EpisodeSteps = new int[numberOfEpisodes];
             for (int i = 0; i < Rewards.Capacity; i++)
             {
                 Rewards.Add(0f);
@@ -91,8 +96,10 @@ namespace TestGround
             // _times = new List<long>(1000000);
             // actions = new List<int>();
             // episodesLength = new int[numberOfEpisodes];
-            // Random.InitState(42);
+            
+            // Random.InitState(2);
         }
+        private System.IO.StreamWriter _log;
 
         protected virtual void Start()
         {
@@ -138,7 +145,12 @@ namespace TestGround
 
             _epsilon = 1.0f;
             Time.timeScale = simulationSpeed;
+            
+            // _log = new System.IO.StreamWriter(System.IO.Path.Combine(Application.persistentDataPath, "trace_new.txt"));
+            // print(Application.persistentDataPath);
         }
+        
+        bool _runOnce = false;
 
         private void FixedUpdate()
         {
@@ -146,9 +158,25 @@ namespace TestGround
             {
                 IsFinished = true;
 
-                // if (!_env) return;
-                // _env.Close();
+                if (!_env) return;
+                _env.Close();
                 // PlotTrainingData();
+                
+                // _DQN.SetTargetModel();
+                
+                float rewardSum = 0.0f;
+                foreach (var reward in Rewards)
+                {
+                    rewardSum += reward;
+                }
+                print("Reward mean:" + rewardSum / Rewards.Count);
+                
+                for (int i = 0; i < 10; i++)
+                {
+                    print("Random " + i + "|| " + Random.Range(-10.0f, 10.0f));
+                    // print("action " + (Actions.Count - i - 1) + "|| " + Actions[Actions.Count - i - 1]);
+                }
+                
                 return;
             }
 
@@ -156,9 +184,12 @@ namespace TestGround
 
             _action = _currentSkippedFrame == 0 ? _DQN.EpsilonGreedySample(_currentSate, _epsilon) : _action;
             ++_currentSkippedFrame;
-
+            
             var skippFrame = _currentSkippedFrame < skippedFrames;
             var stepInfo = _env.Step(_action, skippFrame);
+            // var stepInfo = _env.StepFake(_action, _totalIteration, _episodeIndex);
+            
+            Actions.Add(_action);
 
             _reward += stepInfo.Reward;
 
@@ -174,14 +205,21 @@ namespace TestGround
 
             _DQN.AddExperience(_currentSate, _action, _reward, stepInfo.Done, _nextSate);
 
-            _DQN.Train();
-
+           _DQN.Train();
+           
+           // double obs = 0; foreach (var v in stepInfo.Observation) obs += v;
+           // _log.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+           //     "{0} ep{1} q{2:G9} a{3} r{4:G9} d{5} o{6:G9} t{7:G9}",
+           //     _totalIteration, _episodeIndex, _DQN.LastMaxQ, _action,
+           //     stepInfo.Reward, stepInfo.Done, obs, _DQN.LastTrainChecksum));
+           
             if (_totalIteration % targetNetworkCopyPeriod == 0)
             {
                 _DQN.SetTargetModel();
             }
 
             Rewards[_episodeIndex] += _reward;
+            EpisodeSteps[_episodeIndex] += 1;
 
             _currentSate = _nextSate;
             // _nextSate = new float[_envStateSize];
@@ -191,6 +229,16 @@ namespace TestGround
 
             // actions.Add(action);
             // episodesLength[_episodeIndex] += 1;
+            
+            // if (EpisodeSteps[_episodeIndex] == 895)
+            // {
+            //     _runOnce = true;
+            //     print("action: " + _action);
+            //     for (int i = 0; i < 10; i++)
+            //     {
+            //         print("Random " + i + "|| "  + Random.Range(-10.0f, 10.0f));
+            //     }
+            // }
 
             if (!stepInfo.Done)
             {
@@ -199,9 +247,12 @@ namespace TestGround
                 return;
             }
 
-            Loss[_episodeIndex] = _DQN.SampleLoss();
-
+            // Loss[_episodeIndex] = _DQN.SampleLoss();
             _currentSate = _env.ResetEnv();
+            // _currentSate = _env.ResetEnvFake(_totalIteration, _episodeIndex);
+            
+            // _DQN.SetTargetModel();
+            
             // var resetSate = _env.ResetEnv();
             // _currentSate = new float[_envStateSize];
             // var startSateIndex = _envStateSize - _env.GetObservationSize;
@@ -295,6 +346,7 @@ namespace TestGround
         {
             //Time.timeScale = 1;
             _DQN?.Dispose();
+            // _log?.Dispose();
         }
     }
 }

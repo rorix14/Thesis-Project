@@ -58,14 +58,14 @@ namespace DL.NN
             ++_iteration;
             _bata1Corrected *= _beta1;
             _bata2Corrected *= _beta2;
-            _currentLearningRate = _currentLearningRate * Mathf.Sqrt(1 - _bata2Corrected) / (1 - _bata1Corrected);
+            // _currentLearningRate = _currentLearningRate * Mathf.Sqrt(1 - _bata2Corrected) / (1 - _bata1Corrected);
 
             _lossFunction.Backward((float[,])_layers[_layersCount - 1].Output, yTarget);
             _layers[_layersCount - 1]
-                .Backward(_lossFunction.DInputs, _currentLearningRate);
+                .Backward(_lossFunction.DInputs, _currentLearningRate, _bata1Corrected, _bata2Corrected);
             for (int j = _layersCount - 2; j >= 0; j--)
             {
-                _layers[j].Backward(_layers[j + 1].DInput, _currentLearningRate);
+                _layers[j].Backward(_layers[j + 1].DInput, _currentLearningRate,  _bata1Corrected, _bata2Corrected);
             }
             // if (_iteration % 10 == 0)
             // {
@@ -76,9 +76,9 @@ namespace DL.NN
             //     }
             // }
 
-            // return (float[,])_layers[0].DInput;
+            return (float[,])_layers[0].DInput;
             //TODO: must return the last DInput for algorithms that use Duelling architectures to work
-            return null;
+            // return null;
         }
 
         // Made to be used in supervised learning problems

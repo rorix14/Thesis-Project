@@ -68,6 +68,10 @@ namespace Algorithms.RL
             _yTarget = new float[batchSize, numberOfActions];
             _predictSate = new float[batchSize, stateSize];
         }
+        
+        private int _debugTrains;
+        public float LastMaxQ;
+        public double LastTrainChecksum;
 
         public virtual int EpsilonGreedySample(float[] state, float eps = 0.1f)
         {
@@ -81,9 +85,11 @@ namespace Algorithms.RL
                 }
 
                 MaxByRow(_networkModel.Predict(_predictSate), true);
+                LastMaxQ = _nextQ[0].value;
                 return _nextQ[0].index;
             }
 
+            LastMaxQ = float.NaN;
             return Random.Range(0, _numberOfActions);
         }
 
@@ -100,7 +106,7 @@ namespace Algorithms.RL
                 _lastExperiencePosition = (_lastExperiencePosition + 1) % _maxExperienceSize;
             }
         }
-
+        
         public virtual void Train()
         {
             if (_experiences.Count < _minExperienceSize) return;
@@ -114,9 +120,28 @@ namespace Algorithms.RL
                 var experience = _experiences[_batchIndexes[i]];
                 _yTarget[i, experience.Action] =
                     experience.Done ? experience.Reward : experience.Reward + _gamma * _nextQ[i].value;
+                // _yTarget[i, experience.Action] = 0.05f;
             }
-
+            
+            double cs = 0;
+            for (int i = 0; i < _batchSize; i++)
+            {
+                cs += _batchIndexes[i] * (i + 1);
+                for (int a = 0; a < _numberOfActions; a++) cs += _yTarget[i, a];
+            }
+            LastTrainChecksum = cs;
+            
             _networkModel.Update(_yTarget);
+
+            // if (_debugTrains < 30)
+            // {
+            //     var probe = _experiences[0].CurrentState;
+            //     for (int i = 0; i < _stateLenght; i++) _predictSate[0, i] = probe[i];
+            //     var q = _networkModel.Predict(_predictSate);
+            //     var line = "";
+            //     for (int a = 0; a < _numberOfActions; a++) line += q[0, a].ToString("G9") + " | ";
+            //     UnityEngine.Debug.Log("train " + _debugTrains++ + ": " + line);
+            // }
         }
 
         public virtual float SampleLoss()

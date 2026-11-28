@@ -277,7 +277,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &82632403
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -529,25 +529,25 @@ MonoBehaviour:
   Loss: []
   shader: {fileID: 7200000, guid: ab0072efd32ffaa4aaa81a20e323151b, type: 3}
   windowGraphPrefab: {fileID: 2785640712507469928, guid: b72fc5485f9a1724c9fa9a8e8d79eb32, type: 3}
-  simulationSpeed: 6
+  simulationSpeed: 5
   numberOfEpisodes: 300
   skippedFrames: 0
   targetNetworkCopyPeriod: 50
-  batchSize: 0
-  gamma: 0
-  activationFunction: 0
-  learningRate: 0
-  decayRate: 0
-  neuronNumber: 0
-  weightsInitStd: 0
+  batchSize: 32
+  gamma: 0.99
+  activationFunction: 1
+  learningRate: 0.0005
+  decayRate: 0.00001
+  neuronNumber: 128
+  weightsInitStd: 0.005
   stepNumber: 3
   noisyShader: {fileID: 7200000, guid: 3f9065ee7e7528341869d113d8d4c46b, type: 3}
   supportSize: 51
   supportMinValue: -25
   supportMaxValue: 63
-  beta: 0
-  alpha: 0
-  sigma: 0
+  beta: 0.6
+  alpha: 0.2
+  sigma: 0.05
 --- !u!114 &82632413
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1284,7 +1284,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &741151726
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1298,11 +1298,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   algorithmsPrefabs:
-  - {fileID: -3853046103869150412, guid: 5902909e47b1b4b4e9631ae06478dd64, type: 3}
+  - {fileID: -7743909116605026588, guid: 88d2ad41ba048f343aaf2a36c9b10727, type: 3}
   testNumber: 10
   generatorSeed: 42
   saveInfo: 1
-  saveFileName: one NE-NS Best Part 2
+  saveFileName: Level 1 Noisy DQN
 --- !u!4 &741151727
 Transform:
   m_ObjectHideFlags: 0
@@ -1526,7 +1526,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 886758024}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5266438c30f4f0b408dcb147770bdba9, type: 3}
   m_Name: 
@@ -1545,7 +1545,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 886758024}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a84d1e360072425b9b90464e8fba63cb, type: 3}
   m_Name: 
@@ -2350,7 +2350,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1489071770
 MonoBehaviour:
   m_ObjectHideFlags: 0

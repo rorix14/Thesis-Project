@@ -120,16 +120,20 @@ namespace Stealth_Game
 
             if (_timeSinceArriveAtWaypoints <= waypointDwellTime) return;
 
+            // agentPosition = Vector3.MoveTowards(agentPosition, CurrentWaypoint,
+            //     agentMaxSpeed * patrolSpeedFraction * Time.deltaTime); 
             agentPosition = Vector3.MoveTowards(agentPosition, CurrentWaypoint,
-                agentMaxSpeed * patrolSpeedFraction * Time.deltaTime);
+                agentMaxSpeed * patrolSpeedFraction * Time.fixedDeltaTime);
             transform.position = agentPosition;
 
             var direction = CurrentWaypoint - agentPosition;
             if (direction == Vector3.zero) return;
 
             var lookRotation = Quaternion.LookRotation(direction);
+            // transform.rotation =
+            //     Quaternion.Slerp(transform.rotation, lookRotation, Time.deltaTime * rotationSpeed);
             transform.rotation =
-                Quaternion.Slerp(transform.rotation, lookRotation, Time.deltaTime * rotationSpeed);
+                Quaternion.Slerp(transform.rotation, lookRotation, Time.fixedDeltaTime * rotationSpeed);
         }
 
         private Vector3 CurrentWaypoint => patrolPath.GetWaypoint(_currentWaypointIndex);
@@ -185,6 +189,9 @@ namespace Stealth_Game
 
             DrawFieldOfView();
             _currentWaypointIndex = 0;
+            
+            _timeSinceArriveAtWaypoints = Mathf.Infinity;
+            
             _isDead = false;
 
             _renderer.enabled = true;

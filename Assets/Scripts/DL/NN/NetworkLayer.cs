@@ -24,6 +24,8 @@ namespace DL.NN
         protected int _threadGroupXWeightsBackward;
         protected int _threadGroupYWeightsBackward;
 
+        private readonly int _beta1;
+        private readonly int _beta2;
 
         //TODO: erase, oly uses for testing peruses
         // public ComputeBuffer weightsTestBuffer;
@@ -102,6 +104,9 @@ namespace DL.NN
             // weightsTestBuffer = new ComputeBuffer(_weights.Length, sizeof(float));
             // weightsTestBuffer.SetData(new float[_weights.Length]);
             // _shader.SetBuffer(_kernelHandleWeightsBiasesBackward, "weights_test", weightsTestBuffer);
+            
+            _beta1 = Shader.PropertyToID("beta_1_corrected");
+            _beta2 = Shader.PropertyToID("beta_2_corrected");
         }
 
         public override void Forward(Array input)
@@ -122,7 +127,7 @@ namespace DL.NN
             _outputBuffer.GetData(Output);
         }
 
-        public override void Backward(Array dValue, float currentLearningRate)
+        public override void Backward(Array dValue, float currentLearningRate, float beta1, float beta2)
         {
             if (!_backwardInitialized)
             {
@@ -130,6 +135,8 @@ namespace DL.NN
             }
 
             _shader.SetFloat(_currentLearningRateID, currentLearningRate);
+            _shader.SetFloat(_beta1, beta1);
+            _shader.SetFloat( _beta2, beta2);
 
             // for (int i = 0; i < dValues.GetLength(0); i++)
             // {

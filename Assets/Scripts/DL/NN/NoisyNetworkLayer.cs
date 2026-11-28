@@ -94,9 +94,9 @@ namespace DL.NN
             base.Forward(input);
         }
 
-        public override void Backward(Array dValue, float currentLearningRate)
+        public override void Backward(Array dValue, float currentLearningRate, float beta1, float beta2)
         {
-            base.Backward(dValue, currentLearningRate);
+            base.Backward(dValue, currentLearningRate,  beta1, beta2);
             _shader.Dispatch(_kernelHandleBiasesBackward, _threadGroupXBiasesBackward, 1, 1);
         }
 

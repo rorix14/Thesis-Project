@@ -72,7 +72,8 @@ namespace TestGround.NE
             skippedFrames = skippedFrames > 0 ? skippedFrames : 1;
             // _stopwatch = new Stopwatch(); 
             // _times = new List<long>(1000000);
-            // Random.InitState(42);
+            print("dfdfde");
+            Random.InitState(34);
         }
 
         protected virtual void Start()
@@ -102,8 +103,22 @@ namespace TestGround.NE
             if (_episodeIndex >= numberOfEpisodes)
             {
                 IsFinished = true;
-                // if (!_env) return;
-                // _env.Close();
+                if (!_env) return;
+                _env.Close();
+                
+                float rewardSum = 0.0f;
+                foreach (var reward in Rewards)
+                {
+                    rewardSum += reward;
+                }
+                print("Population Reward mean:" + rewardSum / Rewards.Count);  
+                
+                rewardSum = 0.0f;
+                foreach (var reward in Loss)
+                {
+                    rewardSum += reward;
+                }
+                print("Best Reward mean:" + rewardSum / Loss.Count);
                 // PlotTrainingData();
                 return;
             }
